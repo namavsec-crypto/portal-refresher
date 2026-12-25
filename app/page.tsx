@@ -12,15 +12,10 @@ type LoginTab = 'DAFTAR' | 'CETAK_ULANG';
 const DAFTAR_OPSI: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 
 const DAFTAR_UNIT_KERJA = [
-  { id: 'BOD', label: 'BOD - Direksi (Seluruh BOD)' },
-  { id: 'QSS', label: 'QSS - Quality, Safety, and Security' },
-  { id: 'FLT', label: 'FLT - Operasi (Pilot)' },
-  { id: 'CAB', label: 'CAB - Operasi (Flight Attendant)' },
-  { id: 'DSP', label: 'DSP - Operasi (Flight Dispatcher)' },
-  { id: 'OPS', label: 'OPS - Operasi (Head Office Personnel)' },
-  { id: 'TEC', label: 'TEC - Teknik (Technical Personnel)' },
-  { id: 'SJN', label: 'SJN - SJ NAM Anugerah Mulia' },
-  { id: 'GRH', label: 'GRH - Ground Handling Provider' },
+  { id: 'GRH', label: 'Ground Handling' },
+  { id: 'RA', label: 'Regulated Agent' },
+  { id: 'WH', label: 'Warehouse' },
+  { id: 'JST', label: 'Jaster' },
 ];
 
 export default function PortalDutySecurity() {
