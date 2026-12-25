@@ -325,7 +325,7 @@ export default function PortalDutySecurity() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-slate-700 mb-1">Nama Perusahaan *</p>
-                      <input type="text" required placeholder="Contoh: PT. NAM Air" value={perusahaan} onChange={(e) => setPerusahaan(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+                      <input type="text" required placeholder="Isi sesuai nama perusahaan / instansi Anda" value={perusahaan} onChange={(e) => setPerusahaan(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
                     </div>
                     <div>
                       <p className="text-sm font-medium text-slate-700 mb-1">Unit Kerja / Department *</p>
