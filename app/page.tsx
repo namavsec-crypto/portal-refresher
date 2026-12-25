@@ -316,7 +316,7 @@ export default function PortalDutySecurity() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-slate-700 mb-1">Jabatan / Posisi *</p>
-                      <input type="text" required placeholder="Contoh: Avsec / Pasasi / Peserta Magang" value={jabatan} onChange={(e) => setJabatan(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+                      <input type="text" required placeholder="Contoh: Avsec / Supervisor Avsec / Chief Avsec" value={jabatan} onChange={(e) => setJabatan(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
                     </div>
                     <div>
                       <p className="text-sm font-medium text-slate-700 mb-1">Nama Perusahaan *</p>
