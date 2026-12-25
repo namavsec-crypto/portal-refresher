@@ -299,20 +299,16 @@ export default function PortalDutySecurity() {
 
                   <div className="mb-5">
   <p className="text-sm font-semibold text-slate-700 mb-2">Pilih Kategori Pelatihan *</p>
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <button type="button" onClick={() => setKategori('DST')} className={`p-3 px-4 rounded-xl border-2 text-left transition cursor-pointer ${kategori === 'DST' ? 'border-blue-800 bg-blue-50' : 'border-slate-200 bg-white'}`}>
-      <p className="font-bold text-sm text-blue-900">Duty Security Training (DST)</p>
-      <p className="text-xs text-slate-600 mt-0.5">Non-lisensi Avsec (Materi + Kuis + Sertifikat 2 Thn)</p>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onClick={() => setKategori('REF')} className={`p-3.5 px-4 rounded-xl border-2 text-left transition cursor-pointer ${kategori === 'REF' ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
+                      <p className="font-bold text-sm text-emerald-900">Avsec Refresher - Station</p>
+                      <p className="text-xs text-slate-600 mt-0.5">Personel Avsec Station (Materi + Kuis + Sertifikat 1 Thn)</p>
                     </button>
-                    <button type="button" onClick={() => setKategori('REF')} className={`p-3 px-4 rounded-xl border-2 text-left transition cursor-pointer ${kategori === 'REF' ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
-                      <p className="font-bold text-sm text-emerald-900">Avsec Refresher (REF)</p>
-                      <p className="text-xs text-slate-600 mt-0.5">Personel Avsec (Materi + Kuis + Sertifikat 1 Thn)</p>
+                    <button type="button" onClick={() => setKategori('REF_RA')} className={`p-3.5 px-4 rounded-xl border-2 text-left transition cursor-pointer ${kategori === 'REF_RA' ? 'border-blue-800 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+                      <p className="font-bold text-sm text-blue-900">Avsec Refresher - RA, WH & Jaster</p>
+                      <p className="text-xs text-slate-600 mt-0.5">Regulated Agent, Warehouse & Jasa Terkait (Segera Hadir)</p>
                     </button>
-    <button type="button" onClick={() => setKategori('TTX')} className={`p-3 px-4 rounded-xl border-2 text-left transition cursor-pointer ${kategori === 'TTX' ? 'border-amber-600 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-      <p className="font-bold text-sm text-amber-900">Table Top Exercise (TTX)</p>
-      <p className="text-xs text-slate-600 mt-0.5">Umum termasuk Avsec (Materi + Absensi Selesai)</p>
-    </button>
-  </div>
+                  </div>
 </div>
 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
