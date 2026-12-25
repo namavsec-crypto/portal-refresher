@@ -72,7 +72,7 @@ export default function FaceMonitor({
       const barH = Math.max(30, Math.round(canvas.height * 0.11));
       ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
       ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
-      const fit = (t, p, b) => {
+      const fit = (t: string, p: number, b: boolean) => {
         let x = p;
         while (x > 7) {
           ctx.font = (b ? 'bold ' : '') + x + 'px sans-serif';
