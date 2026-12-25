@@ -8,6 +8,7 @@ interface FaceMonitorProps {
   stage?: string;
   pesertaNomor?: string;
   pesertaNama?: string;
+  pesertaPosisi?: string;
   onPauseChange: (paused: boolean, reason?: string) => void;
 }
 
@@ -16,6 +17,7 @@ export default function FaceMonitor({
   stage = 'MATERI',
   pesertaNomor = '',
   pesertaNama = '',
+  pesertaPosisi = '',
   onPauseChange,
 }: FaceMonitorProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -62,16 +64,28 @@ export default function FaceMonitor({
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const wNama = (pesertaNama || 'PESERTA').toUpperCase();
       const wNip = pesertaNomor || '-';
-      const wWaktu = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
-      const barH = Math.max(36, Math.round(canvas.height * 0.14));
+      const wPosisi = (pesertaPosisi || '-').toUpperCase();
+      const wTanggal = new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: '2-digit', year: 'numeric' });
+      const maxTxtW = canvas.width - 20;
+      const line1 = `${wNama} (${wNip})`;
+      const line2 = `SESI ${currentStage} \u2022 ${wPosisi} \u2022 ${wTanggal}`;
+      const barH = Math.max(30, Math.round(canvas.height * 0.11));
       ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
       ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+      const fit = (t, p, b) => {
+        let x = p;
+        while (x > 7) {
+          ctx.font = (b ? 'bold ' : '') + x + 'px sans-serif';
+          if (ctx.measureText(t).width <= maxTxtW) break;
+          x--;
+        }
+      };
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold ' + Math.max(12, Math.round(barH * 0.42)) + 'px sans-serif';
-      ctx.fillText(`${wNama} (${wNip})`, 10, canvas.height - barH + Math.round(barH * 0.48));
+      fit(line1, Math.max(10, Math.round(barH * 0.34)), true);
+      ctx.fillText(line1, 10, canvas.height - barH + Math.round(barH * 0.44));
       ctx.fillStyle = '#E2E8F0';
-      ctx.font = Math.max(10, Math.round(barH * 0.32)) + 'px sans-serif';
-      ctx.fillText(`SESI ${currentStage} • ${wWaktu}`, 10, canvas.height - Math.round(barH * 0.16));
+      fit(line2, Math.max(8, Math.round(barH * 0.27)), false);
+      ctx.fillText(line2, 10, canvas.height - Math.round(barH * 0.16));
         const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
         const base64 = dataUrl.split(',')[1];
         if (!base64) return;
@@ -142,7 +156,17 @@ export default function FaceMonitor({
             lastVideoTime = video.currentTime;
             const now = performance.now();
             const result = detector.detectForVideo(video, now);
-            const hasFace = result.detections && result.detections.length > 0;
+            const vw = video.videoWidth || 320;
+          const vh = video.videoHeight || 240;
+          const ok = (result.detections || []).find((d) => {
+            const b = d.boundingBox;
+            if (!b) return false;
+            const cx = (b.originX + b.width / 2) / vw;
+            const cy = (b.originY + b.height / 2) / vh;
+            const wr = b.width / vw;
+            return cx >= 0.22 && cx <= 0.78 && cy >= 0.18 && cy <= 0.75 && wr >= 0.16;
+          });
+          const hasFace = Boolean(ok);
 
             if (hasFace) {
               missingSinceRef.current = null;
