@@ -344,7 +344,7 @@ export default function PortalDutySecurity() {
                     </div>
                     <div className="md:col-span-2">
                       <p className="text-sm font-medium text-slate-700 mb-1">Alamat Email *</p>
-              <input type="email" required placeholder="Contoh: nama@namair.co.id" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none mb-3" />
+              <input type="email" required placeholder="Contoh: nama@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none mb-3" />
               <p className="text-sm font-medium text-slate-700 mb-1">Nomor Handphone (WhatsApp) *</p>
                       <input type="tel" required placeholder="Contoh: 08123456789" value={noHp} onChange={(e) => setNoHp(e.target.value)} className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
                     </div>
