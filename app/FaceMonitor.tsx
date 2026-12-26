@@ -21,7 +21,7 @@ export default function FaceMonitor({
   onPauseChange,
 }: FaceMonitorProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ok' | 'missing' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ok' | 'dark' | 'dark' | 'missing' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string>('');
   const missingSinceRef = useRef<number | null>(null);
   const detectedSinceRef = useRef<number | null>(null);
@@ -168,7 +168,7 @@ export default function FaceMonitor({
           });
           const hasFace = Boolean(ok);
 
-            if (hasFace) {
+            if (hasFace) { const c=document.createElement("canvas");c.width=32;c.height=24;const x=c.getContext("2d");let br=255;if(x){x.drawImage(video,0,0,32,24);const d=x.getImageData(6,4,20,16).data;let s=0;for(let i=0;i<d.length;i+=4)s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];br=s/(d.length/4);}if(br<65){detectedSinceRef.current=null;setStatus("dark");if(missingSinceRef.current===null)missingSinceRef.current=Date.now();else if(Date.now()-missingSinceRef.current>=2500)triggerPause(true,"Pencahayaan terlalu gelap. Silakan pindah ke tempat yang lebih terang.");}else{
               missingSinceRef.current = null;
               setStatus('ok');
               triggerPause(false);
@@ -178,9 +178,7 @@ export default function FaceMonitor({
                   detectedSinceRef.current = Date.now();
                 } else if (Date.now() - detectedSinceRef.current >= 2000) {
                   capturedStagesRef.current.add(currStage);
-                  captureAndUpload(video, currStage);
-                }
-              }
+                  captureAndUpload(video, currStage);}}}
             } else {
               detectedSinceRef.current = null;
               if (missingSinceRef.current === null) {
@@ -257,7 +255,7 @@ export default function FaceMonitor({
             : status === 'loading'
             ? 'Memuat AI Kamera...'
             : status === 'missing'
-            ? 'Wajah Hilang!'
+            ? (status as string) === 'dark' ? 'Cahaya Gelap!' : 'Wajah Hilang!'
             : 'Kamera Nonaktif'}
         </span>
       </div>
