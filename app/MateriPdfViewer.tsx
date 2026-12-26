@@ -1,8 +1,8 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 const CUSTOM: Record<number, string> = {
-  5: "KM Nomor 4 0 Tahun 2 0 2 4. Poin 4 titik 3 titik 13: Setiap personel afsek harus mengikuti kegiatan pelatihan penyegaran atau refresher training paling lama 1 2 bulan. Poin 4 titik 3 titik 14, ketentuan pelaksanaan refresher training meliputi: a, setiap 1 tahun sekali paling lama 1 2 bulan. b, saat personel afsek tidak menjalankan tugas sesuai kewenangannya lebih dari 6 bulan sebelum diizinkan kembali ke tugas operasional. c, saat personel afsek gagal dalam kegiatan pengujian atau test. d, saat personel afsek tidak memahami atau tidak menjalankan langkah-langkah keamanan sesuai ketentuan saat dilakukan pengawasan. e, pada saat personel afsek tidak menjalankan tugas sesuai kewenangan saat dilakukan penilaian kompetensi oleh Operator. f, pada saat adanya informasi ancaman keamanan penerbangan yang terjadi di Bandar Udara atau nasional. Poin 4 titik 3 titik 15: Refresher training huruf a dapat dilakukan oleh operator atau Lemdik, dan disampaikan oleh instruktur sesuai kewenangannya atau personel afsek yang setingkat. Poin 4 titik 3 titik 16: Refresher training huruf b sampai f dilaksanakan oleh Operator sesuai kebutuhan dan alasan penyelenggaraannya.",
-  11: "1 titik 2 Prinsip dan Filosofi Keamanan Penerbangan. ICAO Standard, Security Manual Dokumen 8 9 7 3. Security is not much law enforcement problem, but one of awareness of security by the management and staff of all organization involved in day to day operation. Artinya: Permasalahan keamanan bukan hanya menjadi permasalahan petugas keamanan saja, tetapi kesadaran keamanan yang harus dimiliki juga oleh manajemen dan staf sebuah organisasi yang terlibat dalam operasi sehari-hari."
+  5: "KM Nomor 40 Tahun 2024. Poin 4 titik 3 titik 13: Setiap personel afsek harus mengikuti kegiatan pelatihan penyegaran atau refresher training paling lama 12 bulan. Poin 4 titik 3 titik 14, ketentuan pelaksanaan refresher training meliputi: a, setiap 1 tahun sekali paling lama 12 bulan. b, saat personel afsek tidak menjalankan tugas sesuai kewenangannya lebih dari 6 bulan sebelum diizinkan kembali ke tugas operasional. c, saat personel afsek gagal dalam kegiatan pengujian atau test. d, saat personel afsek tidak memahami atau tidak menjalankan langkah-langkah keamanan sesuai ketentuan saat dilakukan pengawasan. e, pada saat personel afsek tidak menjalankan tugas sesuai kewenangan saat dilakukan penilaian kompetensi oleh Operator. f, pada saat adanya informasi ancaman keamanan penerbangan yang terjadi di Bandar Udara atau nasional. Poin 4 titik 3 titik 15: Refresher training huruf a dapat dilakukan oleh operator atau Lemdik, dan disampaikan oleh instruktur sesuai kewenangannya atau personel afsek yang setingkat. Poin 4 titik 3 titik 16: Refresher training huruf b sampai f dilaksanakan oleh Operator sesuai kebutuhan dan alasan penyelenggaraannya.",
+  11: "1 titik 2 Prinsip dan Filosofi Keamanan Penerbangan. ICAO Standard, Security Manual Dokumen 8973. Security is not much law enforcement problem, but one of awareness of security by the management and staff of all organization involved in day to day operation. Artinya: Permasalahan keamanan bukan hanya menjadi permasalahan petugas keamanan saja, tetapi kesadaran keamanan yang harus dimiliki juga oleh manajemen dan staf sebuah organisasi yang terlibat dalam operasi sehari-hari."
 };
 function prep(raw: string, num: number): string {
   let t = CUSTOM[num] || raw || "Perhatikan tampilan pada slide ini.";
@@ -12,8 +12,8 @@ function prep(raw: string, num: number): string {
   t = t.replace(/\b([A-Za-z])\s+(?=[A-Za-z]\b)/g, "$1");
   t = t.replace(/avsec/gi, "afsek");
   t = t.replace(/\b[A-Z]{4,}\b/g, (w: string) => ["CCTV", "XRAY", "ICAO", "PKAU", "MOU"].includes(w) ? w : w.toLowerCase());
-  t = t.replace(/\d+/g, (m: string) => m.length >= 2 ? m.split("").join(" ") : m);
-  return "Slide " + num.toString().split("").join(" ") + ". " + t.replace(/\s+/g, " ").trim();
+  t = t.replace(/\b0\d{2,3}[.\s-]\d{3,4}[.\s-]\d{3,5}\b/g, (m: string) => m.replace(/[^0-9]/g, "").split("").join(" "));
+  return "Slide " + num + ". " + t.replace(/\s+/g, " ").trim();
 }
 export default function MateriPdfViewer({ pdfUrl = "/materi-training.pdf" }: { pdfUrl?: string }) {
   const [pages, setPages] = useState<string[]>([]);
