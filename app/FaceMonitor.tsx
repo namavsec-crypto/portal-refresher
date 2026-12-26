@@ -166,7 +166,7 @@ export default function FaceMonitor({
             const wr = b.width / vw;
             return cx >= 0.22 && cx <= 0.78 && cy >= 0.18 && cy <= 0.75 && wr >= 0.16;
           });
-          const hasFace = Boolean(ok);
+          const hasFace = Boolean(ok); const c0=document.createElement("canvas");c0.width=32;c0.height=24;const x0=c0.getContext("2d");let br0=255;if(x0){x0.drawImage(video,0,0,32,24);const d0=x0.getImageData(6,4,20,16).data;let s0=0;for(let i=0;i<d0.length;i+=4)s0+=0.299*d0[i]+0.587*d0[i+1]+0.114*d0[i+2];br0=s0/(d0.length/4);}
 
             if (hasFace) { const c=document.createElement("canvas");c.width=32;c.height=24;const x=c.getContext("2d");let br=255;if(x){x.drawImage(video,0,0,32,24);const d=x.getImageData(6,4,20,16).data;let s=0;for(let i=0;i<d.length;i+=4)s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];br=s/(d.length/4);}if(br<65){detectedSinceRef.current=null;setStatus("dark");if(missingSinceRef.current===null)missingSinceRef.current=Date.now();else if(Date.now()-missingSinceRef.current>=2500)triggerPause(true,"Pencahayaan terlalu gelap. Silakan pindah ke tempat yang lebih terang.");}else{
               missingSinceRef.current = null;
@@ -184,8 +184,8 @@ export default function FaceMonitor({
               if (missingSinceRef.current === null) {
                 missingSinceRef.current = Date.now();
               } else if (Date.now() - missingSinceRef.current >= 2500) {
-                setStatus('missing');
-                triggerPause(true, 'Wajah Anda tidak terdeteksi di kamera selama lebih dari 2,5 detik.');
+                setStatus(br0  ? 'dark' : 'missing');
+                triggerPause(true, br0  ? 'Pencahayaan kurang / terlalu gelap. Silakan nyalakan lampu atau pindah ke tempat yang lebih terang.' : 'Wajah Anda tidak terdeteksi di kamera selama lebih dari 2,5 detik.');
               }
             }
           }
