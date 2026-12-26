@@ -243,7 +243,7 @@ export default function PortalDutySecurity() {
             <img src='/Logo%20NAM%201.png' alt='Logo NAM Air' className='h-12 w-auto bg-white p-1.5 rounded-lg shadow-sm object-contain' />
             <div>
           <p className="text-xs uppercase tracking-wider text-blue-200 font-semibold">PT. NAM Air - Aviation Security</p>
-          <h1 className="text-xl font-bold mt-1">Portal Aviation Security Refresher Training</h1>
+          <h1 className="text-xl font-bold mt-1">Aviation Security Refresher Training</h1>
             </div>
           </div>
           <img src='/LOGO%20QSS.jpg' alt='Logo QSS' className='h-12 w-12 rounded-lg bg-white p-1 shadow-sm object-contain hidden sm:block' />
