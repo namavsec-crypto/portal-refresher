@@ -5,11 +5,11 @@ export default function MateriPdfViewer({ pdfUrl = "/materi-training.pdf" }: { p
   const [texts, setTexts] = useState<string[]>([]);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const autoRef = React.useRef(false);
-  const speak = (i: number, arr: string[], next: boolean) => {
+  const runOcr = async (src: string) => { try { if (!(window as any).Tesseract) { await new Promise<void>((res, rej) => { const s = document.createElement("script"); s.src = "https://jsdelivr.net"; s.onload = () => res(); s.onerror = () => rej(); document.head.appendChild(s); }); } const r = await (window as any).Tesseract.recognize(src, "ind+eng"); return (r?.data?.text || "").replace(/\\s+/g, " ").trim(); } catch { return ""; } }; const speak = async (i: number, arr: string[], next: boolean) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     if (i >= arr.length) { autoRef.current = false; setSpeaking(null); return; }
-    let clean = (arr[i] || "Perhatikan slide ini").replace(/\b([A-Za-z])\s+(?=[A-Za-z]\b)/g, "$1").replace(/\b[A-Z]{4,}\b/g, w => w === "AVSEC" || w === "CCTV" || w === "XRAY" || w === "ICAO" ? w : w.toLowerCase()); const u = new SpeechSynthesisUtterance("Slide " + (i + 1) + ". " + clean);
+    let rawTxt = arr[i] || ""; if (rawTxt.length < 180 && pages[i]) { setSpeaking(i); const ocrTxt = await runOcr(pages[i]); if (ocrTxt.length > rawTxt.length) { rawTxt = ocrTxt; arr[i] = ocrTxt; } } let clean = (rawTxt || "Perhatikan slide ini").replace(/\b([A-Za-z])\s+(?=[A-Za-z]\b)/g, "$1").replace(/\b[A-Z]{4,}\b/g, w => w === "AVSEC" || w === "CCTV" || w === "XRAY" || w === "ICAO" ? w : w.toLowerCase()); const u = new SpeechSynthesisUtterance("Slide " + (i + 1) + ". " + clean);
     u.lang = "id-ID"; u.rate = 0.98; u.pitch = 1.02;
     const vs = window.speechSynthesis.getVoices(); const v = vs.find(x => /google|natural|gadis|ardi/i.test(x.name) && x.lang.toLowerCase().includes("id")) || vs.find(x => x.lang.toLowerCase().includes("id"));
     if (v) u.voice = v;
