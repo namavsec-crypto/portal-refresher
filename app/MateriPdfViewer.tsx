@@ -44,7 +44,7 @@ export default function MateriPdfViewer({ pdfUrl = "/materi-training.pdf" }: { p
           });
         }
         const lib = (window as any).pdfjsLib;
-        lib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+        lib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
         let pdf; try { pdf = await lib.getDocument(pdfUrl).promise; } catch { pdf = await lib.getDocument("/materi-training.pdf").promise; }
         const imgs: string[] = []; const txts: string[] = [];
         for (let i = 1; i <= pdf.numPages; i++) {
