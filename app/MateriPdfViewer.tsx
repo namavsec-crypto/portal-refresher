@@ -39,7 +39,7 @@ export default function MateriPdfViewer({ pdfUrl = "/materi-training.pdf" }: { p
         const imgs: string[] = []; const txts: string[] = [];
         for (let i = 1; i <= pdf.numPages; i++) {
           const p = await pdf.getPage(i);
-          const tc = await p.getTextContent(); const ph = p.view[3] || 540; const bodyItems = (tc.items || []).filter((x: any) => { const y = x.transform ? x.transform[5] : 0; return y > ph * 0.12 && y < ph * 0.86; }); txts.push(bodyItems.map((x: any) => x.str || "").join(" ").replace(/\\s+/g, " ").trim()); const vp = p.getViewport({ scale: 1.2 });
+          const tc = await p.getTextContent(); const ph = p.view[3] || 540; const bodyItems = (tc.items || []).filter((x: any) => { const y = x.transform ? x.transform[5] : 0; return y > ph * 0.08 && y < ph * 0.90; }).sort((a: any, b: any) => { const dy = (b.transform ? b.transform[5] : 0) - (a.transform ? a.transform[5] : 0); return Math.abs(dy) > 8 ? dy : (a.transform ? a.transform[4] : 0) - (b.transform ? b.transform[4] : 0); }); txts.push(bodyItems.map((x: any) => x.str || "").join(" ").replace(/\\s+/g, " ").trim()); const vp = p.getViewport({ scale: 1.2 });
           const cv = document.createElement("canvas");
           cv.width = vp.width; cv.height = vp.height;
           const ctx = cv.getContext("2d");
