@@ -10,8 +10,8 @@ export default function MateriPdfViewer({ pdfUrl = "/materi-training.pdf" }: { p
     window.speechSynthesis.cancel();
     if (i >= arr.length) { autoRef.current = false; setSpeaking(null); return; }
     const u = new SpeechSynthesisUtterance("Slide " + (i + 1) + ". " + (arr[i] || "Perhatikan slide ini"));
-    u.lang = "id-ID"; u.rate = 0.95;
-    const v = window.speechSynthesis.getVoices().find(x => x.lang.toLowerCase().includes("id"));
+    u.lang = "id-ID"; u.rate = 0.98; u.pitch = 1.02;
+    const vs = window.speechSynthesis.getVoices(); const v = vs.find(x => /google|natural|gadis|ardi/i.test(x.name) && x.lang.toLowerCase().includes("id")) || vs.find(x => x.lang.toLowerCase().includes("id"));
     if (v) u.voice = v;
     setSpeaking(i);
     document.getElementById("slide-" + i)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -39,7 +39,7 @@ export default function MateriPdfViewer({ pdfUrl = "/materi-training.pdf" }: { p
         const imgs: string[] = []; const txts: string[] = [];
         for (let i = 1; i <= pdf.numPages; i++) {
           const p = await pdf.getPage(i);
-          const tc = await p.getTextContent(); txts.push((tc.items || []).map((x: any) => x.str || "").join(" ")); const vp = p.getViewport({ scale: 1.2 });
+          const tc = await p.getTextContent(); const ph = p.view[3] || 540; const bodyItems = (tc.items || []).filter((x: any) => { const y = x.transform ? x.transform[5] : 0; return y > ph * 0.12 && y < ph * 0.86; }); txts.push(bodyItems.map((x: any) => x.str || "").join(" ").replace(/\\s+/g, " ").trim()); const vp = p.getViewport({ scale: 1.2 });
           const cv = document.createElement("canvas");
           cv.width = vp.width; cv.height = vp.height;
           const ctx = cv.getContext("2d");
