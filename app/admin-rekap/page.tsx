@@ -16,7 +16,7 @@ export default function AdminRekapPage() {
   const [lamp, setLamp] = useState('1 (satu) lembar');
   const [hari, setHari] = useState('Minggu, 27 Desember 2026');
   const [wkt, setWkt] = useState('08.00 s/d 12.00 LT');
-  const [med, setMed] = useState('Portal Aviation Security Refresher Training PT. NAM Air (refresher-namair.vercel.app)');
+  const [med, setMed] = useState('Portal Aviation Security Refresher Training PT. NAM Air');
   const [stNm, setStNm] = useState('Bandar Udara I Gusti Ngurah Rai - DPS');
   const [adaN, setAdaN] = useState(false);
   const [nmN, setNmN] = useState('Nurhali');

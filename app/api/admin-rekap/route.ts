@@ -38,8 +38,8 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
   let inSigBlock = false;
   for (const p of paras) {
     const txt = (p.textContent || '').replace(/s+/g, ' ').trim();
-    if (txt.startsWith('Tangerang,')) setParaTextDom(p, 'Tangerang,     ' + pl.tanggalSurat);
-    else if (txt.startsWith('No:')) setParaTextDom(p, 'No: ' + pl.nomorSurat);
+    if (txt.startsWith('Tangerang,')) setParaTextDom(p, 'Tangerang,\t' + pl.tanggalSurat);
+    else if (txt.startsWith('No:')) setParaTextDom(p, 'No\t\t: ' + pl.nomorSurat);
     else if (txt.startsWith('Lampiran:')) setParaTextDom(p, 'Lampiran: ' + pl.lampiran);
     else if (txt.startsWith('Hari/Tanggal:')) setParaTextDom(p, 'Hari/Tanggal	: ' + pl.hariTanggal);
     else if (txt.startsWith('Waktu:')) setParaTextDom(p, 'Waktu		: ' + pl.waktu);
@@ -67,11 +67,11 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
   const yrs = pl.mode === 'DST' ? 2 : 1;
   function normCompany(raw: string): string {
   const u = String(raw || 'PT. NAM Air').toUpperCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
-  if (u.includes('CELEBI')) return 'PT. CELEBI AVIATION INDONESIA';
+  if (['CELEBI','CAI'].some(function(k){return u.includes(k)})) return 'PT. CELEBI AVIATION INDONESIA';
   if (u.includes('KOKAPORA')) return 'PT. KOKAPORA AVIA';
   if (u.includes('GAPURA')) return 'PT. GAPURA ANGKASA';
   if (u.includes('JASA ANGKASA') || u === 'JAS' || u.startsWith('PT JAS')) return 'PT. JASA ANGKASA SEMESTA';
-  if (u.includes('NAM AIR') || u === 'NAM' || u.includes('NAMAIR')) return 'PT. NAM AIR';
+  if (u.startsWith('PT NA') ? true : u.includes('NAM AIR') || u === 'NAM' || u.includes('NAMAIR')) return 'PT. NAM AIR';
   if (u.includes('SRIWIJAYA')) return 'PT. SRIWIJAYA AIR';
   return u;
 }
