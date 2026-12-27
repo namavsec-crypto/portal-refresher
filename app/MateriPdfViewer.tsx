@@ -10,7 +10,7 @@ function prep(raw: string, num: number): string {
   if (num === 9) t = t.replace(/WHAT IS\s+AVIATION SECURITY/gi, "");
   if (num === 113) t = t.replace(/DST\s*2026/gi, "");
   t = t.replace(/\b([A-Za-z])\s+(?=[A-Za-z]\b)/g, "$1");
-  t = t.replace(/avsec/gi, "afsek");
+  t = t.replace(/avsec/gi, "afsek").replace(/\bKP\.?\b/g, "K, P,");
   t = t.replace(/\b[A-Z]{4,}\b/g, (w: string) => ["CCTV", "XRAY", "ICAO", "PKAU", "MOU"].includes(w) ? w : w.toLowerCase());
   t = t.replace(/\b0\d{2,3}[.\s-]\d{3,4}[.\s-]\d{3,5}\b/g, (m: string) => m.replace(/[^0-9]/g, "").split("").join(" "));
   return "Slide " + num + ". " + t.replace(/\s+/g, " ").trim();
