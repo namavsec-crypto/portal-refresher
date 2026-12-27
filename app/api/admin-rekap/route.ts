@@ -65,9 +65,37 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
   }
 
   const yrs = pl.mode === 'DST' ? 2 : 1;
+  function normCompany(raw: string): string {
+  const u = String(raw || 'PT. NAM Air').toUpperCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+  if (u.includes('CELEBI')) return 'PT. CELEBI AVIATION INDONESIA';
+  if (u.includes('KOKAPORA')) return 'PT. KOKAPORA AVIA';
+  if (u.includes('GAPURA')) return 'PT. GAPURA ANGKASA';
+  if (u.includes('JASA ANGKASA') || u === 'JAS' || u.startsWith('PT JAS')) return 'PT. JASA ANGKASA SEMESTA';
+  if (u.includes('NAM AIR') || u === 'NAM' || u.includes('NAMAIR')) return 'PT. NAM AIR';
+  if (u.includes('SRIWIJAYA')) return 'PT. SRIWIJAYA AIR';
+  return u;
+}
+function normJob(raw: string): string {
+  const s = String(raw || '').trim();
+  if (/^pasai$/i.test(s)) return 'Pasasi';
+  if (/^avsec$/i.test(s)) return 'AVSEC';
+  return s;
+}
+function jobRank(raw: string): number {
+  const u = String(raw || '').toUpperCase();
+  if (u.includes('MANAGER') || u.includes('DISTRIK') || u.includes('SPV') || u.includes('SUPERVISOR')) return 1;
+  if (u.includes('KOORDINATOR') || u.includes('LEADER') || u.includes('CHIEF')) return 2;
+  if (u.includes('ADMIN') || u.includes('OFFICER') || u.includes('STAFF')) return 3;
+  if (u.includes('PASASI') || u.includes('PASAI') || u.includes('CHECK') || u.includes('TICKETING')) return 4;
+  if (u.includes('LOADING MASTER') || u.includes('FOO') || u.includes('LOAD CONTROL') || u.includes('AIC')) return 5;
+  if (u.includes('RAMP') || u.includes('LOADER') || u.includes('PORTER') || u.includes('GSE') || u.includes('MARSHAL') || u.includes('TRC') || u.includes('RED CAP')) return 6;
+  if (u.includes('AVSEC') || u.includes('AVIATION SECURITY')) return 7;
+  return 8;
+}
+
   const grps: Record<string, any[]> = {};
   for (const p of (pl.peserta || [])) {
-    const c = (p.perusahaan || 'PT. NAM Air').toUpperCase().trim();
+    const c = normCompany(p.perusahaan); const _x = (p.perusahaan || 'PT. NAM Air').toUpperCase().trim();
     if (!grps[c]) grps[c] = [];
     grps[c].push(p);
   }
@@ -104,8 +132,8 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
             const lb = pl.mode === 'REF' && !cn.startsWith('AVSEC') ? 'AVSEC ' + cn + (pl.stationCode ? ' STATION ' + pl.stationCode : '') : cn + (pl.stationCode && !cn.includes('STATION') ? ' STATION ' + pl.stationCode : '');
             tbl.appendChild(fillRowDom(compTpl.cloneNode(true), [lb]));
             tbl.appendChild(headTpl.cloneNode(true));
-            ls.forEach((it, ix) => {
-              tbl.appendChild(fillRowDom(dataTpl.cloneNode(true), [String(ix + 1), it.nama || '', it.jabatan || '', masa(it.tanggalRaw, yrs)]));
+            [...ls].sort((a,b)=>{const ra=jobRank(a.jabatan),rb=jobRank(b.jabatan);if(ra!==rb)return ra-rb;const ja=normJob(a.jabatan),jb=normJob(b.jabatan);if(ja!==jb)return ja.localeCompare(jb);return String(a.nama).localeCompare(String(b.nama));}).forEach((it, ix) => {
+              tbl.appendChild(fillRowDom(dataTpl.cloneNode(true), [String(ix + 1), it.nama || '', normJob(it.jabatan) || '', masa(it.tanggalRaw, yrs)]));
             });
           }
         }
