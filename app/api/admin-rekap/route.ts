@@ -54,8 +54,8 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
   const uBlks = blocks.map(b => {
     const plain = b.replace(/<[�>]+>/g, '').replace(/\s+/g, ' ').trim();
     if (b.startsWith('<w:p')) {
-      if (b.includes('<w:drawing>') || b.includes('<w:pict>')) { return b.replace(/<w:drawing>[\\s\\S]*?<\/w:drawing>/g, '').replace(/<w:pict>[\\s\\S]*?<\/w:pict>/g, ''); }
-if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSurat);
+      if (b.includes('<w:drawing>') || b.includes('<w:pict>')) { const cl = b.replace(/<w:drawing>[\s\S]*?<\/w:drawing>/g,'').replace(/<w:pict>[\s\S]*?<\/w:pict>/g,''); return cl.includes('<w:t') ? cl : '<w:p/>'; }
+      if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSurat);
       if (plain.startsWith('No:')) return setP(b, 'No: ' + pl.nomorSurat);
       if (plain.startsWith('Lampiran:')) return setP(b, 'Lampiran: ' + pl.lampiran);
       if (plain.startsWith('Hari/Tanggal:')) return setP(b, 'Hari/Tanggal\t: ' + pl.hariTanggal);
@@ -64,7 +64,7 @@ if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSur
       if (plain.startsWith('Station:')) return setP(b, 'Station\t\t: ' + pl.station);
       if (plain.startsWith('Nomor:')) return setP(b, 'Nomor\t\t: ' + pl.nomorSurat);
       if (plain.startsWith('Tanggal:')) return setP(b, 'Tanggal\t: ' + pl.tanggalSurat);
-      if (!pl.adaNarasumber && (plain.includes('NARASUMBER') || plain.includes('Nurhali') || plain.includes('Chief Avsec'))) return '';
+      if (!pl.adaNarasumber && (plain.includes('NARASUMBER') || plain.includes('Nurhali') || plain.includes('Chief Avsec'))) return '<w:p/>';
       if (pl.adaNarasumber) {
         if (plain.includes('Nurhali')) return setP(b, pl.namaNarasumber || '');
         if (plain.includes('Chief Avsec')) return setP(b, pl.jabatanNarasumber || '');
@@ -89,7 +89,7 @@ if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSur
         return '<w:tbl>' + tp2 + tg2 + nR.join('') + '</v:tbl>';
       }
       if (plain.includes('NARASUMBER')) {
-        if (!pl.adaNarasumber) return '';
+        if (!pl.adaNarasumber) return '<w:p/>';
         const rWs_ = b.match(/<w:tr\b[\\s\S]*?<\/v:tr>/g) || [];
         const ur = rWs_.map(r => {
           const rp = r.replace(/<[^>]+>/g, '').trim();
