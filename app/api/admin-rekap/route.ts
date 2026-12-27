@@ -1,4 +1,5 @@
-import JSZip from 'jszip';
+import PizZip from 'pizzip';
+import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
 import { NextRequest, NextResponse } from 'next/server';
 import { google } from 'googleapis';
 import path from 'path';
@@ -16,33 +17,53 @@ function setP(p: string, t: string): string { const a = (p.match(/<w:pPr>[\s\S]*
 function setC(c: string, t: string): string { const a = (c.match(/<w:tcPr>[\s\S]*?<\/w:tcPr>/) || [''])[0], m = c.match(/<w:p\\b[\s\S]*?<\/w:p>/), b = m ? m[0] : '<w:p><w:r><w:t></w;t></w<�></v:p>'; return '<w:tc>' + a + setP(b, t) + '</v:tc>'; }
 function bRow(r: string, v: string[]): string { const a = (r.match(/<w:trPr>[\s\S]*?<\/v:trPr>/) || [''])[0], cs = r.match(/<w:tc\\b[\s\S]*?<\/w:tc>/g) || []; if (cs.length === 1) return '<w:tr>' + a + setC(cs[0], v[0] || '') + '</w:tr>'; return '<w:tr>' + a + cs.map((c, i) => setC(c, v[i] ?? '')).join('') + '</v:tr>'; }
 
+
+
+
 async function genDoc(tp: string, pl: any): Promise<Buffer> {
-  const zip = await JSZip.loadAsync(fs.readFileSync(tp));
-  const docFile = zip.file('word/document.xml');
-  if (!docFile) throw new Error('word/document.xml tidak ditemukan');
-  let xml = await docFile.async('string');
-  const bodyStart = xml.indexOf('<w:body>'), bodyEnd = xml.lastIndexOf('</w:body>');
-  const head = xml.slice(0, bodyStart + 8), tail = xml.slice(bodyEnd), body = xml.slice(bodyStart + 8, bodyEnd);
-  const blocks: string[] = [];
-  let pos = 0;
-  const re = /<(w:p|w:tbl|w:sectPr)\b/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(body)) !== null) {
-    if (m.index < pos) continue;
-    const tag = m[1], closeTag = '</' + tag + '>';
-    let depth = 1, scan = m.index + m[0].length;
-    while (depth > 0 && scan < body.length) {
-      const no = body.indexOf('<' + tag, scan), nc = body.indexOf(closeTag, scan);
-      if (nc === -1) break;
-      if (no !== -1 && no < nc) {
-        const af = body[no + tag.length + 1];
-        if (af === ' ' || af === '>' || af === '/') depth++;
-        scan = no + tag.length + 1;
-      } else { depth--; scan = nc + closeTag.length; }
+  const zip = new PizZip(fs.readFileSync(tp));
+  const xmlStr = zip.file('word/document.xml')!.asText();
+  const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+
+  function setParaTextDom(p: any, txt: string) {
+    const ts = p.getElementsByTagName('w:t');
+    if (ts.length > 0) {
+      ts[0].textContent = txt;
+      ts[0].setAttribute('xml:space', 'preserve');
+      for (let i = 1; i < ts.length; i++) ts[i].textContent = '';
     }
-    blocks.push(body.slice(m.index, scan));
-    pos = scan; re.lastIndex = scan;
   }
+
+  const paras = Array.from(doc.getElementsByTagName('W:p')).length > 0 ? Array.from(doc.getElementsByTagName('W:p')) : Array.from(doc.getElementsByTagName('w:p'));
+  let inSigBlock = false;
+  for (const p of paras) {
+    const txt = (p.textContent || '').replace(/s+/g, ' ').trim();
+    if (txt.startsWith('Tangerang,')) setParaTextDom(p, 'Tangerang,     ' + pl.tanggalSurat);
+    else if (txt.startsWith('No:')) setParaTextDom(p, 'No: ' + pl.nomorSurat);
+    else if (txt.startsWith('Lampiran:')) setParaTextDom(p, 'Lampiran: ' + pl.lampiran);
+    else if (txt.startsWith('Hari/Tanggal:')) setParaTextDom(p, 'Hari/Tanggal	: ' + pl.hariTanggal);
+    else if (txt.startsWith('Waktu:')) setParaTextDom(p, 'Waktu		: ' + pl.waktu);
+    else if (txt.startsWith('Media')) setParaTextDom(p, 'Media 		: ' + pl.media);
+    else if (txt.startsWith('Station:')) setParaTextDom(p, 'Station		: ' + pl.station);
+    else if (txt.startsWith('Nomor:')) setParaTextDom(p, 'Nomor		: ' + pl.nomorSurat);
+    else if (txt.startsWith('Tanggal:')) setParaTextDom(p, 'Tanggal	: ' + pl.tanggalSurat);
+
+    if (txt.includes('Hormat kami')) inSigBlock = true;
+    if (txt.includes('Lampiran Surat')) inSigBlock = false;
+    if (inSigBlock) {
+      const draws = Array.from(p.getElementsByTagName('w:drawing'));
+      draws.forEach((dr: any) => dr.parentNode?.removeChild(dr));
+      const picts = Array.from(p.getElementsByTagName('w:pict'));
+      picts.forEach((pc: any) => pc.parentNode?.removeChild(pc));
+    }
+    if (!pl.adaNarasumber && (txt.includes('NARASUMBER') || txt.includes('Nurhali') || txt.includes('Chief Avsec'))) {
+      setParaTextDom(p, '');
+    } else if (pl.adaNarasumber) {
+      if (txt.includes('Nurhali')) setParaTextDom(p, pl.namaNarasumber || '');
+      if (txt.includes('Chief Avsec')) setParaTextDom(p, pl.jabatanNarasumber || '');
+    }
+  }
+
   const yrs = pl.mode === 'DST' ? 2 : 1;
   const grps: Record<string, any[]> = {};
   for (const p of (pl.peserta || [])) {
@@ -50,62 +71,53 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
     if (!grps[c]) grps[c] = [];
     grps[c].push(p);
   }
-  let fTbl = false;
-  const uBlks = blocks.map(b => {
-    const plain = b.replace(/<[�>]+>/g, '').replace(/\s+/g, ' ').trim();
-    if (b.startsWith('<w:p')) {
-      if (b.includes('<w:drawing>') || b.includes('<w:pict>')) { const cl = b.replace(/<w:drawing>[\s\S]*?<\/w:drawing>/g,'').replace(/<w:pict>[\s\S]*?<\/w:pict>/g,''); return cl.includes('<w:t') ? cl : '<w:p/>'; }
-      if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSurat);
-      if (plain.startsWith('No:')) return setP(b, 'No: ' + pl.nomorSurat);
-      if (plain.startsWith('Lampiran:')) return setP(b, 'Lampiran: ' + pl.lampiran);
-      if (plain.startsWith('Hari/Tanggal:')) return setP(b, 'Hari/Tanggal\t: ' + pl.hariTanggal);
-      if (plain.startsWith('Waktu:')) return setP(b, 'Waktu\t\t: ' + pl.waktu);
-      if (plain.startsWith('Media')) return setP(b, 'Media \t\t: ' + pl.media);
-      if (plain.startsWith('Station:')) return setP(b, 'Station\t\t: ' + pl.station);
-      if (plain.startsWith('Nomor:')) return setP(b, 'Nomor\t\t: ' + pl.nomorSurat);
-      if (plain.startsWith('Tanggal:')) return setP(b, 'Tanggal\t: ' + pl.tanggalSurat);
-      if (!pl.adaNarasumber && (plain.includes('NARASUMBER') || plain.includes('Nurhali') || plain.includes('Chief Avsec'))) return '<w:p/>';
-      if (pl.adaNarasumber) {
-        if (plain.includes('Nurhali')) return setP(b, pl.namaNarasumber || '');
-        if (plain.includes('Chief Avsec')) return setP(b, pl.jabatanNarasumber || '');
-      }
-      return b;
-    }
-    if (b.startsWith('<w:tbl')) {
-      if (!fTbl && plain.includes('NAMA') && plain.includes('POSISI')) {
-        fTbl = true;
-        const tp2 = (b.match(/<w:tblPr>[\s\S]*?<\/w:tblPr>/) || [''])[0], tg2 = (b.match(/<w:tblGrid>[\\s\S]*?<\/w:tblGrid>/) || [''])[0];
-        const rWs = b.match(/<w:tr\b[\\s\S]*?<\/v:tr>/g) || [];
-        const cR = rWs[0] || '', hR = rWs[1] || '', dR = rWs[2] || rWs[rWs.length - 1] || '';
-        const nR: string[] = [], ces = Object.entries(grps);
-        if (ces.length === 0) nR.push(bRow(cR, ['DAFTAR PESERTA']), hR);
-        else {
+
+  const tbls = Array.from(doc.getElementsByTagName('w:tbl'));
+  for (const tbl of tbls) {
+    const tBlTxt = tbl.textContent || '';
+    if (tBlTxt.includes('NAMA') && tBlTxt.includes('POSISI')) {
+      const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+      if (rows.length >= 3) {
+        const compTpl = rows[0].cloneNode(true);
+        const headTpl = rows[1].cloneNode(true);
+        const dataTpl = rows[2].cloneNode(true);
+        for (const r of rows) tbl.removeChild(r);
+
+        function fillRowDom(row: any, vals: string[]) {
+          const cells = Array.from(row.getElementsByTagName('w:tc'));
+          cells.forEach((c: any, idx: number) => {
+            const ps = Array.from(c.getElementsByTagName('w:p'));
+            if (ps.length > 0) {
+              setParaTextDom(ps[0], vals[idx] ?? '');
+              for (let k = 1; k < ps.length; k++) setParaTextDom(ps[k], '');
+            }
+          });
+          return row;
+        }
+
+        const ces = Object.entries(grps);
+        if (ces.length === 0) {
+          tbl.appendChild(fillRowDom(compTpl.cloneNode(true), ['DAFTAR PESERTA']));
+          tbl.appendChild(headTpl.cloneNode(true));
+        } else {
           for (const [cn, ls] of ces) {
             const lb = pl.mode === 'REF' && !cn.startsWith('AVSEC') ? 'AVSEC ' + cn + (pl.stationCode ? ' STATION ' + pl.stationCode : '') : cn + (pl.stationCode && !cn.includes('STATION') ? ' STATION ' + pl.stationCode : '');
-            nR.push(bRow(cR, [lb]), hR);
-            ls.forEach((it, ix) => nR.push(bRow(dR, [String(ix + 1), it.nama || '', it.jabatan || '', masa(it.tanggalRaw, yrs)])));
+            tbl.appendChild(fillRowDom(compTpl.cloneNode(true), [lb]));
+            tbl.appendChild(headTpl.cloneNode(true));
+            ls.forEach((it, ix) => {
+              tbl.appendChild(fillRowDom(dataTpl.cloneNode(true), [String(ix + 1), it.nama || '', it.jabatan || '', masa(it.tanggalRaw, yrs)]));
+            });
           }
         }
-        return '<w:tbl>' + tp2 + tg2 + nR.join('') + '</v:tbl>';
       }
-      if (plain.includes('NARASUMBER')) {
-        if (!pl.adaNarasumber) return '<w:p/>';
-        const rWs_ = b.match(/<w:tr\b[\\s\S]*?<\/v:tr>/g) || [];
-        const ur = rWs_.map(r => {
-          const rp = r.replace(/<[^>]+>/g, '').trim();
-          if (rp.includes('Nurhali')) return bRow(r, [pl.namaNarasumber || '']);
-          if (rp.includes('Chief Avsec')) return bRow(r, [pl.jabatanNarasumber || '']);
-          return r;
-        });
-        return b.replace(/<w:tr\b[\\s\S]*?<\/w:tr>/g, () => ur.shift() || '');
-      }
+      break;
     }
-    return b;
-  });
-  zip.file('word/document.xml', head + uBlks.join('') + tail);
-  return await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
-}
+  }
 
+  const newXml = new XMLSerializer().serializeToString(doc);
+  zip.file('word/document.xml', newXml);
+  return zip.generate({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
 export async function GET(req: NextRequest) {
   if ((req.headers.get('x-admin-pass') || '') !== PASS) return NextResponse.json({ error: 'Password admin salah.' }, { status: 401 });
   try {
