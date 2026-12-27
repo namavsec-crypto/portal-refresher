@@ -54,7 +54,8 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
   const uBlks = blocks.map(b => {
     const plain = b.replace(/<[�>]+>/g, '').replace(/\s+/g, ' ').trim();
     if (b.startsWith('<w:p')) {
-      if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSurat);
+      if (b.includes('<w:drawing>') || b.includes('<w:pict>')) { return b.replace(/<w:drawing>[\\s\\S]*?<\/w:drawing>/g, '').replace(/<w:pict>[\\s\\S]*?<\/w:pict>/g, ''); }
+if (plain.startsWith('Tangerang,')) return setP(b, 'Tangerang, ' + pl.tanggalSurat);
       if (plain.startsWith('No:')) return setP(b, 'No: ' + pl.nomorSurat);
       if (plain.startsWith('Lampiran:')) return setP(b, 'Lampiran: ' + pl.lampiran);
       if (plain.startsWith('Hari/Tanggal:')) return setP(b, 'Hari/Tanggal\t: ' + pl.hariTanggal);
