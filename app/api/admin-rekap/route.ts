@@ -36,19 +36,7 @@ async function genDoc(tp: string, pl: any): Promise<Buffer> {
 
   const paras = Array.from(doc.getElementsByTagName('W:p')).length > 0 ? Array.from(doc.getElementsByTagName('W:p')) : Array.from(doc.getElementsByTagName('w:p'));
   let inSigBlock = false;
-  for (const p of paras) {
-    const txt = (p.textContent || '').replace(/s+/g, ' ').trim();
-    if (txt.startsWith('Tangerang,')) setParaTextDom(p, 'Tangerang,\t' + pl.tanggalSurat);
-    else if (txt.startsWith('No:')) setParaTextDom(p, 'No\t\t: ' + pl.nomorSurat);
-    else if (txt.startsWith('Lampiran:')) setParaTextDom(p, 'Lampiran: ' + pl.lampiran);
-    else if (txt.startsWith('Hari/Tanggal:')) setParaTextDom(p, 'Hari/Tanggal	: ' + pl.hariTanggal);
-    else if (txt.startsWith('Waktu:')) setParaTextDom(p, 'Waktu		: ' + pl.waktu);
-    else if (txt.startsWith('Media')) setParaTextDom(p, 'Media 		: ' + pl.media);
-    else if (txt.startsWith('Station:')) setParaTextDom(p, 'Station		: ' + pl.station);
-    else if (txt.startsWith('Nomor:')) setParaTextDom(p, 'Nomor		: ' + pl.nomorSurat);
-    else if (txt.startsWith('Tanggal:')) setParaTextDom(p, 'Tanggal	: ' + pl.tanggalSurat);
-
-    if (txt.includes('Hormat kami')) inSigBlock = true;
+  for (const p of paras) { const txt = (p.textContent ? p.textContent : '').replace(/\\s+/g, ' ').trim(); const ts = Array.from(p.getElementsByTagName('w:t')); function replVal(oldSub: string, newVal: string) { let full = ts.map(function(t: any) { return t.textContent ? t.textContent : ''; }).join(''); if (full.includes(oldSub)) { full = full.replace(oldSub, newVal); if (ts.length) { ts[0].textContent = full; ts[0].setAttribute('xml:space', 'preserve'); ts.slice(1).forEach(function(el: any) { el.textContent = ''; }); } return true; } return false; } if (txt.startsWith('Tangerang,')) { replVal('Nopember 2026', pl.tanggalSurat); } else if (txt.startsWith('No')) { replVal('023/QSS/SK-Training/XI-2026', pl.nomorSurat); replVal('024/QSS/SK-Training/XI-2026', pl.nomorSurat); } else if (txt.startsWith('Lampiran:')) { replVal('2(dua) lembar', pl.lampiran); replVal('1 (satu) lembar', pl.lampiran); } else if (txt.startsWith('Hari/Tanggal:')) { replVal('Selasa, 08 September 2026', pl.hariTanggal); } else if (txt.startsWith('Waktu:')) { replVal('09.00 s/d 12.00 LT', pl.waktu); } else if (txt.startsWith('Media')) { replVal('Zoom Meeting', pl.media); } else if (txt.startsWith('Station:')) { replVal('Bandar Udara Lede Kalumbang - TMC', pl.station); replVal('Bandar Udara A Yani - SRG', pl.station); } else if (txt.startsWith('Nomor:')) { replVal('023/QSS/SK-Training/XI-2026', pl.nomorSurat); replVal('024/QSS/SK-Training/XI-2026', pl.nomorSurat); } else if (txt.startsWith('Tanggal:')) { replVal('Nopember 2026', pl.tanggalSurat); } if (txt.includes('Hormat kami')) inSigBlock = true;
     if (txt.includes('Lampiran Surat')) inSigBlock = false;
     if (inSigBlock) {
       const draws = Array.from(p.getElementsByTagName('w:drawing'));
