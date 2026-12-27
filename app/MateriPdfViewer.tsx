@@ -7,7 +7,7 @@ const CUSTOM: Record<number, string> = {
 function prep(raw: string, num: number): string {
   let t = CUSTOM[num] || raw || "Perhatikan tampilan pada slide ini.";
   t = t.replace(/Banana Peel with solid fill/gi, "");
-  if (num === 9) t = t.replace(/WHAT IS\s+AVIATION SECURITY/gi, "");
+  if (num === 109) return "Slide 109. K, P, 55 Tahun 2021. Silakan baca dan pahami isi pasal pada layar secara mandiri."; if (num === 110) return "Slide 110. K, P, 55 Tahun 2021, poin 2 titik 1 titik 3. Silakan baca dan pahami tugas dan tanggung jawab pimpinan pada layar secara mandiri."; if (num === 111) return "Slide 111. Lanjutan K, P, 55 Tahun 2021. Silakan baca dan pahami poin berikutnya pada layar secara mandiri."; if (num === 9) t = t.replace(/WHAT IS\s+AVIATION SECURITY/gi, "");
   if (num === 113) t = t.replace(/DST\s*2026/gi, "");
   t = t.replace(/\b([A-Za-z])\s+(?=[A-Za-z]\b)/g, "$1");
   t = t.replace(/avsec/gi, "afsek").replace(/\bKP\.?\b/g, "K, P,");
