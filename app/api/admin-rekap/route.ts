@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import zlib from 'zlib';
 
+function capWords(s: string): string { const keep = new Set(['PT','PT.','CV','CV.','GH','AVSEC','AIC','GSE','TRC','FOO','SPV','NAM','FWM','FMW','DO','SDM','QSS']); return String(s||'').trim().replace(/\./g,'. ').replace(/\s+/g,' ').split(' ').map(w=>{const u=w.toUpperCase();if(keep.has(u))return u;return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();}).join(' ').replace(/PT\.\s+/g,'PT. ').trim(); }
 const PASS = process.env.ADMIN_PASSWORD || 'namavsec2026';
 function esc(s: string) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function pDate(r: string): Date { const s = (r || '').trim(); const m = s.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/); if (m) return new Date(+m[3], +m[1] - 1, +m[2]); const d = s ? new Date(s) : new Date(); return isNaN(d.getTime()) ? new Date() : d; }
@@ -154,7 +155,7 @@ export async function GET(req: NextRequest) {
       const ts = (r[0] || '').trim(), d = pDate(ts), st = (r[3] || '').trim().toUpperCase();
       const kr = (String(r[14] || '') + ' ' + String(r[13] || '') + ' ' + st).toUpperCase();
       const jn = (st.includes('TABLE TOP') || kr.includes('TTX')) ? 'TTX' : ((kr.includes('REFRESHER') || kr.includes('REF')) ? 'REF' : 'REF');
-      const rawHp = (r[11] || '').trim(); const fixHp = rawHp.startsWith('8') ? '0' + rawHp : rawHp; return { id: idx + 1, tanggalRaw: ts, tanggalIso: ts ? d.toISOString().slice(0, 10) : '', kodeAkses: (r[1] || '').trim(), nilai: (r[2] || '').trim(), status: st, nik: (r[6] || '').trim(), nama: (r[5] || '').trim(), noHp: (r[0] ? (r[0] ? (r[11] || '') : '') : '').trim(), jabatan: (r[7] || '').trim(), perusahaan: (r[0] ? (r[8] || 'PT. NAM Air') : 'PT. NAM Air').trim(), unitKerja: (r[9] || '').trim(), station: (r[10] || r[9] || '').trim().toUpperCase(), jenis: jn, noSertifikat: (r[0] ? (r[0] ? (r[4] || r[12] || '') : '') : '').trim() };
+      const rawHp = (r[11] || '').trim(); const fixHp = rawHp.startsWith('8') ? '0' + rawHp : rawHp; return { id: idx + 1, tanggalRaw: ts, tanggalIso: ts ? d.toISOString().slice(0, 10) : '', kodeAkses: (r[1] || '').trim(), nilai: (r[2] || '').trim(), status: st, nik: (r[6] || '').trim(), nama: capWords(r[5] || ''), noHp: (r[0] ? (r[0] ? (r[11] || '') : '') : '').trim(), jabatan: capWords(r[7] || ''), perusahaan: capWords(r[8] || 'PT. NAM Air'), unitKerja: (r[9] || '').trim(), station: (r[10] || r[9] || '').trim().toUpperCase(), jenis: jn, noSertifikat: (r[0] ? (r[0] ? (r[4] || r[12] || '') : '') : '').trim() };
     }).filter((x) => x.nama);
     return NextResponse.json({ records });
   } catch (e: any) { return NextResponse.json({ error: e?.message || 'Gagal memuat data' }, { status: 500 }); }
